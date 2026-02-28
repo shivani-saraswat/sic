@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-body">
+        <h4 class="mb-2">Admin Dashboard</h4>
+        <p class="text-muted mb-0 small">
+          Use the tools below to analyze student performance and export the database.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">Analyze Performance</h5>
+            <p class="text-muted small flex-grow-1">
+              Enter or update a student's academic details, predict CGPA, classify performance, and compute academic risk.
+            </p>
+            <a href="{{ url_for('admin_analyzer_form') }}" class="btn btn-primary mt-2">
+              Open Analyzer
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">View / Export Data</h5>
+            <p class="text-muted small flex-grow-1">
+              View all stored student records in a table, and optionally download them as a CSV file for Excel.
+            </p>
+            <a href="{{ url_for('admin_export') }}" class="btn btn-outline-primary mt-2">
+              Open Data Table
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

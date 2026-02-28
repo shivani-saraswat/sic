@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-xl-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Admin Login</h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          Enter the admin password to access the performance analyzer and database export tools.
+        </p>
+        <form method="post" action="{{ url_for('admin_login') }}">
+          <div class="mb-3">
+            <label for="password" class="form-label">Admin Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              required
+              placeholder="Enter admin password"
+            />
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">
+              Login as Admin
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

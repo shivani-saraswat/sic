@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="mb-0">Student Records</h4>
+        <p class="text-muted small mb-0">
+          All student entries stored in the system. Scroll horizontally if needed.
+        </p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin_export_csv') }}" class="btn btn-outline-primary btn-sm">
+          Download as CSV (Excel)
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive shadow-sm rounded bg-white">
+      <table class="table table-sm table-striped mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Enrollment</th>
+            <th>Name</th>
+            <th>Total Classes</th>
+            <th>Attended</th>
+            <th>Attendance %</th>
+            <th>Assignment Avg %</th>
+            <th>Internal %</th>
+            <th>Previous CGPA</th>
+            <th>Predicted CGPA</th>
+            <th>Category</th>
+            <th>Risk Score</th>
+            <th>Defaulter</th>
+            <th>Lectures Needed</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if records %}
+            {% for r in records %}
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.enrollment_number }}</td>
+              <td>{{ r.name }}</td>
+              <td>{{ r.total_classes }}</td>
+              <td>{{ r.attended_classes }}</td>
+              <td>{{ "%.2f"|format(r.attendance_percentage) }}</td>
+              <td>{{ "%.2f"|format(r.assignment_avg) }}</td>
+              <td>{{ "%.2f"|format(r.internal_marks) }}</td>
+              <td>{{ "%.2f"|format(r.previous_cgpa) }}</td>
+              <td>{{ "%.2f"|format(r.predicted_cgpa) }}</td>
+              <td>{{ r.performance_category }}</td>
+              <td>{{ "%.2f"|format(r.risk_score) }}</td>
+              <td>
+                {% if r.is_defaulter %}
+                  <span class="badge bg-danger">Yes</span>
+                {% else %}
+                  <span class="badge bg-success">No</span>
+                {% endif %}
+              </td>
+              <td>{{ r.lectures_needed }}</td>
+              <td>{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="15" class="text-center text-muted py-3">
+                No records available yet.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

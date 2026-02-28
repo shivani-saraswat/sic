@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="mb-1">Student Dashboard</h3>
+  <p class="text-muted mb-0">
+    Detailed AI-powered academic insights for
+    <strong>{{ name }}</strong>
+    {% if enrollment_number %}
+      <span class="text-muted">({{ enrollment_number }})</span>
+    {% endif %}.
+  </p>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Attendance</h6>
+        <h3 class="mb-1">{{ attendance_percentage }}%</h3>
+        {% if is_defaulter %}
+        <span class="badge bg-danger">Defaulter &lt; 75%</span>
+        {% else %}
+        <span class="badge bg-success">Satisfactory</span>
+        {% endif %}
+        <p class="mt-2 mb-0 small text-muted">
+          Total Classes: <strong>{{ total_classes }}</strong>,
+          Attended: <strong>{{ attended_classes }}</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Predicted CGPA</h6>
+        <h3 class="mb-1">{{ predicted_cgpa }}</h3>
+        <span class="badge bg-secondary">{{ performance_category }} Performer</span>
+        <p class="mt-2 mb-0 small text-muted">
+          Based on attendance, assignment average, internal marks, and previous CGPA.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Lectures Needed for 75%</h6>
+        <h3 class="mb-1">{{ lectures_needed }}</h3>
+        {% if lectures_needed > 0 %}
+        <p class="mb-0 small text-muted">
+          Minimum additional lectures to reach 75% attendance, assuming you attend every upcoming lecture.
+        </p>
+        {% else %}
+        <p class="mb-0 small text-muted">
+          You already satisfy the 75% attendance requirement.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if is_defaulter %}
+<div class="alert alert-danger mb-3" role="alert">
+  <strong>Attendance Warning:</strong> You are currently an attendance defaulter (below 75%).
+  Please attend upcoming lectures regularly to avoid academic penalties.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Academic Risk Score</h6>
+        <div class="d-flex align-items-baseline mb-2">
+          <h2 class="mb-0 me-2">{{ risk_score }}</h2>
+          <span class="text-muted small">/ 100</span>
+        </div>
+
+        {% set bar_class = "bg-success" %}
+        {% if risk_score >= 70 %}
+          {% set bar_class = "bg-danger" %}
+        {% elif risk_score >= 40 %}
+          {% set bar_class = "bg-warning" %}
+        {% endif %}
+
+        <div class="progress mb-2" style="height: 18px;">
+          <div
+            class="progress-bar {{ bar_class }}"
+            role="progressbar"
+            style="width: {{ risk_score }}%;"
+            aria-valuenow="{{ risk_score }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+          </div>
+        </div>
+        <p class="small text-muted mb-0">
+          Higher score indicates higher academic risk, computed from attendance, assignments,
+          internal marks, and predicted CGPA.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Personalized Suggestions</h6>
+        <ul class="list-group list-group-flush">
+          {% for suggestion in suggestions %}
+          <li class="list-group-item small">
+            {{ suggestion }}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Performance Metrics Overview</h6>
+        <p class="small text-muted">
+          Comparison of your key academic metrics on a common 0–100 scale to quickly spot strengths and weaknesses.
+        </p>
+        <div class="metrics-chart-container">
+          <canvas id="metricsChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Model Information</h6>
+        <p class="small mb-1">
+          The prediction is generated using a Multiple Linear Regression model trained on a synthetic dataset of 500 students.
+        </p>
+        <p class="small mb-1">
+          Features used:
+        </p>
+        <ul class="small mb-2">
+          <li>Attendance Percentage</li>
+          <li>Assignment Average</li>
+          <li>Internal Marks</li>
+          <li>Previous CGPA</li>
+        </ul>
+        <p class="small mb-0">
+          Model R² Score:
+          {% if model_score is not none %}
+          <strong>{{ "%.4f"|format(model_score) }}</strong>
+          {% else %}
+          <span class="text-muted">Not available</span>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-3">
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+    Analyze Another Student
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const ctx = document.getElementById('metricsChart');
+    if (!ctx) return;
+
+    const data = {
+      labels: [
+        'Attendance %',
+        'Assignment Score (out of 10) x10',
+        'Avg Internal (out of 40) x2.5',
+        'Previous CGPA x10',
+        'Predicted CGPA x10'
+      ],
+      datasets: [{
+        label: 'Student Metrics (Normalized)',
+        backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#6f42c1', '#dc3545'],
+        borderColor: '#ffffff',
+        borderWidth: 1,
+        data: [
+          {{ attendance_percentage|default(0) }},
+          {{ assignment_avg|default(0) }},
+          {{ internal_marks|default(0) }},
+          {{ (previous_cgpa * 10)|default(0) }},
+          {{ (predicted_cgpa * 10)|default(0) }}
+        ]
+      }]
+    };
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y', // horizontal bars for better readability
+        scales: {
+          y: {
+            beginAtZero: true
+          },
+          x: {
+            beginAtZero: true,
+            max: 100,
+            title: {
+              display: true,
+              text: 'Normalized Score (0–100)'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                return context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}
+

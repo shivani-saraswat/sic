@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-xl-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Student Portal</h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          Enter your enrollment number to view your stored academic dashboard.
+        </p>
+        <form method="post" action="{{ url_for('student_view') }}">
+          <div class="mb-3">
+            <label for="enrollment_number" class="form-label">Enrollment Number</label>
+            <input
+              type="text"
+              class="form-control"
+              id="enrollment_number"
+              name="enrollment_number"
+              required
+              pattern="SOE[0-9]{3}"
+              placeholder="e.g. SOE123"
+            />
+            <div class="form-text">
+              Use format <strong>SOE</strong> followed by 3 digits (e.g. SOE101).
+            </div>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-success">
+              View My Dashboard
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
